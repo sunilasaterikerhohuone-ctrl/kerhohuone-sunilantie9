@@ -27,13 +27,13 @@
     key_staircase text not null default 'N',
     key_apt text not null default '104',
     key_phone text not null default '',
-    monthly_limit int not null default 2,
+    monthly_limit int not null default 1,
     admin_pin text not null default '1234',
     updated_at timestamptz default now()
   );
 
   insert into public.settings (id, key_staircase, key_apt, key_phone, monthly_limit, admin_pin)
-  values (1, 'N', '104', '', 2, '1234')
+  values (1, 'N', '104', '', 1, '1234')
   on conflict (id) do nothing;
 
   alter table public.bookings enable row level security;
@@ -495,6 +495,35 @@
       height: 24px;
     }
 
+    .admin-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px 0;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dbeafe;
+      color: #1e3a8a;
+      border: 2px solid #1e3a8a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .date-chip button {
+      background: none;
+      border: none;
+      color: #1e3a8a;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
     .sync-badge {
       font-size: 0.85rem;
       opacity: 0.9;
@@ -565,7 +594,7 @@
     <div id="bookingFormCard" class="card hidden">
       <h2>Varaa kerhohuone — <span id="selectedDateLabel"></span></h2>
       <p style="margin-top:0; color: var(--muted);">
-        Varaus koskee koko päivää (klo 08:00–22:00). Rajoitus: enintään <span id="limitLabel">2</span> varausta kuukaudessa per asunto.
+        Varaus koskee koko päivää (klo 08:00–22:00). Rajoitus: enintään <span id="limitLabel">1</span> varaus kuukaudessa per asunto.
       </p>
 
       <form id="residentBookingForm">
@@ -574,26 +603,11 @@
             <label for="resStaircase">Rappu (A–V)</label>
             <select id="resStaircase" required>
               <option value="">Valitse rappu...</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
-              <option value="D">D</option>
-              <option value="E">E</option>
-              <option value="F">F</option>
-              <option value="G">G</option>
-              <option value="H">H</option>
-              <option value="I">I</option>
-              <option value="J">J</option>
-              <option value="K">K</option>
-              <option value="L">L</option>
-              <option value="M">M</option>
-              <option value="N">N</option>
-              <option value="O">O</option>
-              <option value="P">P</option>
-              <option value="R">R</option>
-              <option value="S">S</option>
-              <option value="T">T</option>
-              <option value="U">U</option>
+              <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+              <option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option>
+              <option value="I">I</option><option value="J">J</option><option value="K">K</option><option value="L">L</option>
+              <option value="M">M</option><option value="N">N</option><option value="O">O</option><option value="P">P</option>
+              <option value="R">R</option><option value="S">S</option><option value="T">T</option><option value="U">U</option>
               <option value="V">V</option>
             </select>
           </div>
@@ -633,26 +647,11 @@
             <label for="cancelStaircase">Rappu (A–V)</label>
             <select id="cancelStaircase" required>
               <option value="">Valitse rappu...</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
-              <option value="D">D</option>
-              <option value="E">E</option>
-              <option value="F">F</option>
-              <option value="G">G</option>
-              <option value="H">H</option>
-              <option value="I">I</option>
-              <option value="J">J</option>
-              <option value="K">K</option>
-              <option value="L">L</option>
-              <option value="M">M</option>
-              <option value="N">N</option>
-              <option value="O">O</option>
-              <option value="P">P</option>
-              <option value="R">R</option>
-              <option value="S">S</option>
-              <option value="T">T</option>
-              <option value="U">U</option>
+              <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+              <option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option>
+              <option value="I">I</option><option value="J">J</option><option value="K">K</option><option value="L">L</option>
+              <option value="M">M</option><option value="N">N</option><option value="O">O</option><option value="P">P</option>
+              <option value="R">R</option><option value="S">S</option><option value="T">T</option><option value="U">U</option>
               <option value="V">V</option>
             </select>
           </div>
@@ -707,40 +706,29 @@
       </div>
 
       <div id="tabAdd" class="admin-tab-content hidden">
-        <h3>1. Yksittäinen varaus (rajoittamaton määrä)</h3>
+        <h3>1. Yksittäinen tai usean päivän varaus (rajoittamaton määrä)</h3>
         <p style="margin-top:0; color:var(--muted); font-size:0.95rem;">
-          Lisää varaus viestillä ilmoittaneen asukkaan puolesta tai talotoimikunnalle (ei kuukausirajoitusta).
+          Lisää yksi päivä tai valitse useita päiviä listaan (ei kuukausirajoitusta). Jo varatut päivät ohitetaan.
         </p>
         <form id="adminSingleBookingForm">
           <div class="form-group">
             <label for="admDate">Päivämäärä</label>
-            <input type="date" id="admDate" required />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="date" id="admDate" style="flex:1 1 200px;" />
+              <button type="button" id="admAddDateBtn" class="btn btn-secondary" style="min-height:54px;">+ Lisää listaan</button>
+            </div>
+            <div id="admDatesChips" class="admin-chips"></div>
           </div>
           <div class="row-2">
             <div class="form-group">
               <label for="admStaircase">Rappu (valinnainen)</label>
               <select id="admStaircase">
                 <option value="">Ei rappua / Talotoimikunta</option>
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-                <option value="D">D</option>
-                <option value="E">E</option>
-                <option value="F">F</option>
-                <option value="G">G</option>
-                <option value="H">H</option>
-                <option value="I">I</option>
-                <option value="J">J</option>
-                <option value="K">K</option>
-                <option value="L">L</option>
-                <option value="M">M</option>
-                <option value="N">N</option>
-                <option value="O">O</option>
-                <option value="P">P</option>
-                <option value="R">R</option>
-                <option value="S">S</option>
-                <option value="T">T</option>
-                <option value="U">U</option>
+                <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                <option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option>
+                <option value="I">I</option><option value="J">J</option><option value="K">K</option><option value="L">L</option>
+                <option value="M">M</option><option value="N">N</option><option value="O">O</option><option value="P">P</option>
+                <option value="R">R</option><option value="S">S</option><option value="T">T</option><option value="U">U</option>
                 <option value="V">V</option>
               </select>
             </div>
@@ -753,7 +741,7 @@
             <label for="admPhone">Puhelinnumero (valinnainen)</label>
             <input type="tel" id="admPhone" placeholder="esim. 040 123 4567" />
           </div>
-          <button type="submit" class="btn btn-primary">Tallenna varaus</button>
+          <button type="submit" class="btn btn-primary">Tallenna varaus / varaukset</button>
         </form>
 
         <hr style="margin:24px 0; border:1px solid var(--border);" />
@@ -811,26 +799,11 @@
             <div class="form-group">
               <label for="setKeyStaircase">Avainvastaavan rappu</label>
               <select id="setKeyStaircase" required>
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-                <option value="D">D</option>
-                <option value="E">E</option>
-                <option value="F">F</option>
-                <option value="G">G</option>
-                <option value="H">H</option>
-                <option value="I">I</option>
-                <option value="J">J</option>
-                <option value="K">K</option>
-                <option value="L">L</option>
-                <option value="M">M</option>
-                <option value="N" selected>N</option>
-                <option value="O">O</option>
-                <option value="P">P</option>
-                <option value="R">R</option>
-                <option value="S">S</option>
-                <option value="T">T</option>
-                <option value="U">U</option>
+                <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                <option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option>
+                <option value="I">I</option><option value="J">J</option><option value="K">K</option><option value="L">L</option>
+                <option value="M">M</option><option value="N" selected>N</option><option value="O">O</option><option value="P">P</option>
+                <option value="R">R</option><option value="S">S</option><option value="T">T</option><option value="U">U</option>
                 <option value="V">V</option>
               </select>
             </div>
@@ -848,7 +821,7 @@
           <div class="row-2">
             <div class="form-group">
               <label for="setMonthlyLimit">Kuukausirajoitus / asunto (kpl)</label>
-              <input type="number" id="setMonthlyLimit" min="1" max="31" value="2" required />
+              <input type="number" id="setMonthlyLimit" min="1" max="31" value="1" required />
             </div>
             <div class="form-group">
               <label for="setAdminPin">Hallintapaneelin PIN-koodi</label>
@@ -884,7 +857,7 @@
       key_staircase: "N",
       key_apt: "104",
       key_phone: "",
-      monthly_limit: 2,
+      monthly_limit: 1,
       admin_pin: "1234"
     };
 
@@ -895,6 +868,7 @@
     let bookings = [];
     let currentMonthOffset = 0;
     let selectedDateStr = null;
+    let adminSelectedDates = [];
 
     const MONTH_NAMES_FI = [
       "Tammikuu", "Helmikuu", "Maaliskuu", "Huhtikuu", "Toukokuu", "Kesäkuu",
@@ -931,6 +905,10 @@
         digits = "358" + digits.slice(1);
       }
       return digits;
+    }
+
+    function canonicalPhone(phone) {
+      return formatWaPhone(phone) || normalizePhone(phone);
     }
 
     function buildMessageLinks(phone, messageText) {
@@ -973,6 +951,15 @@
       return text ? JSON.parse(text) : [];
     }
 
+    async function refreshBookingsFromRemote() {
+      if (!isSupabaseConfigured()) return;
+      const remoteBookings = await sbFetch("bookings?select=*&order=date.asc");
+      if (Array.isArray(remoteBookings)) {
+        bookings = remoteBookings;
+        localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
+      }
+    }
+
     async function loadData() {
       const statusEl = document.getElementById("syncStatus");
 
@@ -997,11 +984,7 @@
             localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(settings));
           }
 
-          const remoteBookings = await sbFetch("bookings?select=*&order=date.asc");
-          if (Array.isArray(remoteBookings)) {
-            bookings = remoteBookings;
-            localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
-          }
+          await refreshBookingsFromRemote();
           statusEl.textContent = "Yhteys kunnossa (reaaliaikainen kalenteri)";
         } catch (err) {
           console.error("Supabase load failed:", err);
@@ -1018,7 +1001,7 @@
     function applySettingsToUI() {
       const keyAptFull = (settings.key_staircase || "N") + " " + (settings.key_apt || "104");
       document.getElementById("bannerKeyApt").textContent = keyAptFull;
-      document.getElementById("limitLabel").textContent = String(settings.monthly_limit || 2);
+      document.getElementById("limitLabel").textContent = String(settings.monthly_limit || 1);
 
       const phoneEl = document.getElementById("bannerKeyPhone");
       const btnsEl = document.getElementById("bannerMsgButtons");
@@ -1038,7 +1021,7 @@
       document.getElementById("setKeyStaircase").value = settings.key_staircase || "N";
       document.getElementById("setKeyApt").value = settings.key_apt || "104";
       document.getElementById("setKeyPhone").value = settings.key_phone || "";
-      document.getElementById("setMonthlyLimit").value = settings.monthly_limit || 2;
+      document.getElementById("setMonthlyLimit").value = settings.monthly_limit || 1;
       document.getElementById("setAdminPin").value = settings.admin_pin || "1234";
     }
 
@@ -1159,7 +1142,7 @@
         showError("Asunnon numeron tulee olla välillä 1–156.");
         return;
       }
-      if (phone.length < 5) {
+      if (normalizePhone(phone).length < 5) {
         showError("Syötä kelvollinen puhelinnumero.");
         return;
       }
@@ -1171,7 +1154,7 @@
       }
 
       const monthPrefix = selectedDateStr.slice(0, 7);
-      const limit = parseInt(settings.monthly_limit, 10) || 2;
+      const limit = parseInt(settings.monthly_limit, 10) || 1;
       const monthCount = bookings.filter(function(b) {
         return !b.is_series &&
                b.date.startsWith(monthPrefix) &&
@@ -1180,7 +1163,7 @@
       }).length;
 
       if (monthCount >= limit) {
-        showError("Asunnolla " + staircase + " " + aptNum + " on jo " + limit + " varausta tässä kuussa.");
+        showError("Asunnolla " + staircase + " " + aptNum + " on jo " + limit + " varaus tässä kuussa.");
         return;
       }
 
@@ -1211,7 +1194,13 @@
         }
         localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
       } catch (err) {
-        showError("Varauksen tallennus epäonnistui. Päivitä sivu ja yritä uudelleen.");
+        if (isSupabaseConfigured()) {
+          try {
+            await refreshBookingsFromRemote();
+            renderCalendar();
+          } catch (_) {}
+        }
+        showError("Varauksen tallennus epäonnistui (päivä voi olla jo varattu). Kalenteri on päivitetty.");
         return;
       }
 
@@ -1251,14 +1240,14 @@
       const dateVal = document.getElementById("cancelDate").value;
       const staircase = document.getElementById("cancelStaircase").value.trim().toUpperCase();
       const aptVal = String(document.getElementById("cancelApt").value).trim();
-      const phoneVal = normalizePhone(document.getElementById("cancelPhone").value);
+      const phoneCanon = canonicalPhone(document.getElementById("cancelPhone").value);
 
       const found = bookings.find(function(b) {
         return !b.is_series &&
                b.date === dateVal &&
                b.staircase === staircase &&
                String(b.apt) === aptVal &&
-               normalizePhone(b.phone) === phoneVal;
+               canonicalPhone(b.phone) === phoneCanon;
       });
 
       if (!found) {
@@ -1305,6 +1294,7 @@
         document.getElementById("adminPanelCard").classList.remove("hidden");
         document.getElementById("seriesStartDate").value = getTodayStr();
         document.getElementById("admDate").value = getTodayStr();
+        renderAdminDatesChips();
         renderAdminBookings();
       } else {
         showError("Väärä PIN-koodi.");
@@ -1326,6 +1316,37 @@
           renderAdminBookings();
         }
       });
+    });
+
+    function renderAdminDatesChips() {
+      const box = document.getElementById("admDatesChips");
+      box.innerHTML = "";
+      adminSelectedDates.slice().sort().forEach(function(dStr) {
+        const chip = document.createElement("span");
+        chip.className = "date-chip";
+        const text = document.createElement("span");
+        text.textContent = formatDateFi(dStr);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "×";
+        del.setAttribute("aria-label", "Poista " + formatDateFi(dStr));
+        del.addEventListener("click", function() {
+          adminSelectedDates = adminSelectedDates.filter(function(x) { return x !== dStr; });
+          renderAdminDatesChips();
+        });
+        chip.appendChild(text);
+        chip.appendChild(del);
+        box.appendChild(chip);
+      });
+    }
+
+    document.getElementById("admAddDateBtn").addEventListener("click", function() {
+      const val = document.getElementById("admDate").value;
+      if (!val) return;
+      if (adminSelectedDates.indexOf(val) === -1) {
+        adminSelectedDates.push(val);
+        renderAdminDatesChips();
+      }
     });
 
     function renderAdminBookings() {
@@ -1369,35 +1390,53 @@
 
         item.querySelector(".del-btn").addEventListener("click", async function() {
           if (!confirm("Poistetaanko varaus " + formatDateFi(b.date) + "?")) return;
-          if (isSupabaseConfigured() && b.id) {
-            await sbFetch("bookings?id=eq." + encodeURIComponent(b.id), { method: "DELETE" });
+          try {
+            if (isSupabaseConfigured() && b.id) {
+              await sbFetch("bookings?id=eq." + encodeURIComponent(b.id), { method: "DELETE" });
+            }
+            bookings = bookings.filter(function(x) { return x !== b; });
+            localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
+            renderAdminBookings();
+            renderCalendar();
+          } catch (err) {
+            showError("Varauksen poistaminen epäonnistui.");
           }
-          bookings = bookings.filter(function(x) { return x !== b; });
-          localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
-          renderAdminBookings();
-          renderCalendar();
         });
 
         item.querySelector(".key-given-cb").addEventListener("change", async function(ev) {
+          const prev = b.key_given;
           b.key_given = ev.target.checked;
-          if (isSupabaseConfigured() && b.id) {
-            await sbFetch("bookings?id=eq." + encodeURIComponent(b.id), {
-              method: "PATCH",
-              body: JSON.stringify({ key_given: b.key_given })
-            });
+          try {
+            if (isSupabaseConfigured() && b.id) {
+              await sbFetch("bookings?id=eq." + encodeURIComponent(b.id), {
+                method: "PATCH",
+                body: JSON.stringify({ key_given: b.key_given })
+              });
+            }
+            localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
+          } catch (err) {
+            b.key_given = prev;
+            ev.target.checked = prev;
+            showError("Avainkuittauksen tallennus epäonnistui.");
           }
-          localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
         });
 
         item.querySelector(".key-ret-cb").addEventListener("change", async function(ev) {
+          const prev = b.key_returned;
           b.key_returned = ev.target.checked;
-          if (isSupabaseConfigured() && b.id) {
-            await sbFetch("bookings?id=eq." + encodeURIComponent(b.id), {
-              method: "PATCH",
-              body: JSON.stringify({ key_returned: b.key_returned })
-            });
+          try {
+            if (isSupabaseConfigured() && b.id) {
+              await sbFetch("bookings?id=eq." + encodeURIComponent(b.id), {
+                method: "PATCH",
+                body: JSON.stringify({ key_returned: b.key_returned })
+              });
+            }
+            localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
+          } catch (err) {
+            b.key_returned = prev;
+            ev.target.checked = prev;
+            showError("Palautuskuittauksen tallennus epäonnistui.");
           }
-          localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
         });
 
         listEl.appendChild(item);
@@ -1408,40 +1447,78 @@
       e.preventDefault();
       hideMessages();
 
-      const dateVal = document.getElementById("admDate").value;
+      const currentDateVal = document.getElementById("admDate").value;
+      const datesPool = adminSelectedDates.length > 0
+        ? adminSelectedDates.slice().sort()
+        : (currentDateVal ? [currentDateVal] : []);
+
+      if (datesPool.length === 0) {
+        showError("Valitse vähintään yksi päivämäärä.");
+        return;
+      }
+
       const staircase = document.getElementById("admStaircase").value;
       const aptText = document.getElementById("admApt").value.trim();
       const phone = document.getElementById("admPhone").value.trim();
 
-      if (bookings.some(function(b) { return b.date === dateVal; })) {
-        showError("Päivä " + formatDateFi(dateVal) + " on jo varattu. Poista vanha varaus ensin.");
+      const existingDates = new Set(bookings.map(function(b) { return b.date; }));
+      const skipped = [];
+      const toInsert = [];
+
+      datesPool.forEach(function(dStr) {
+        if (existingDates.has(dStr)) {
+          skipped.push(dStr);
+        } else {
+          toInsert.push({
+            date: dStr,
+            staircase: staircase,
+            apt: aptText,
+            phone: phone,
+            note: staircase ? "" : aptText,
+            is_series: false,
+            key_given: false,
+            key_returned: false
+          });
+        }
+      });
+
+      if (toInsert.length === 0) {
+        showError("Kaikki valitut päivät on jo varattu.");
         return;
       }
 
-      const newBooking = {
-        date: dateVal,
-        staircase: staircase,
-        apt: aptText,
-        phone: phone,
-        note: staircase ? "" : aptText,
-        is_series: false,
-        key_given: false,
-        key_returned: false
-      };
+      try {
+        if (isSupabaseConfigured()) {
+          const payload = toInsert.length === 1 ? toInsert[0] : toInsert;
+          const res = await sbFetch("bookings", { method: "POST", body: JSON.stringify(payload) });
+          if (Array.isArray(res) && res.length > 0) {
+            bookings = bookings.concat(res);
+          } else {
+            toInsert.forEach(function(item, idx) {
+              bookings.push(Object.assign({ id: String(Date.now() + idx) }, item));
+            });
+          }
+        } else {
+          toInsert.forEach(function(item, idx) {
+            bookings.push(Object.assign({ id: String(Date.now() + idx) }, item));
+          });
+        }
 
-      if (isSupabaseConfigured()) {
-        const res = await sbFetch("bookings", { method: "POST", body: JSON.stringify(newBooking) });
-        bookings.push(res && res[0] ? res[0] : Object.assign({ id: String(Date.now()) }, newBooking));
-      } else {
-        bookings.push(Object.assign({ id: String(Date.now()) }, newBooking));
+        localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
+        adminSelectedDates = [];
+        renderAdminDatesChips();
+        document.getElementById("adminSingleBookingForm").reset();
+        document.getElementById("admDate").value = getTodayStr();
+        renderCalendar();
+        renderAdminBookings();
+        let msg = "Tallennettu " + toInsert.length + " varaus(ta).";
+        if (skipped.length > 0) {
+          msg += " Ohitettiin jo varatut: " + skipped.map(formatDateFi).join(", ") + ".";
+        }
+        alert(msg);
+      } catch (err) {
+        showError("Varauksen tallennus epäonnistui.");
       }
-
-      localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
-      document.getElementById("adminSingleBookingForm").reset();
-      document.getElementById("admDate").value = getTodayStr();
-      renderCalendar();
-      renderAdminBookings();
-      alert("Varaus tallennettu päivälle " + formatDateFi(dateVal) + ".");
     });
 
     document.getElementById("adminSeriesForm").addEventListener("submit", async function(e) {
@@ -1494,21 +1571,25 @@
         return;
       }
 
-      if (isSupabaseConfigured()) {
-        const inserted = await sbFetch("bookings", { method: "POST", body: JSON.stringify(toInsert) });
-        if (Array.isArray(inserted)) {
-          bookings = bookings.concat(inserted);
+      try {
+        if (isSupabaseConfigured()) {
+          const inserted = await sbFetch("bookings", { method: "POST", body: JSON.stringify(toInsert) });
+          if (Array.isArray(inserted)) {
+            bookings = bookings.concat(inserted);
+          }
+        } else {
+          toInsert.forEach(function(item, idx) {
+            bookings.push(Object.assign({ id: String(Date.now() + idx) }, item));
+          });
         }
-      } else {
-        toInsert.forEach(function(item, idx) {
-          bookings.push(Object.assign({ id: String(Date.now() + idx) }, item));
-        });
-      }
 
-      localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
-      renderCalendar();
-      renderAdminBookings();
-      alert("Suljettiin " + toInsert.length + " päivää.");
+        localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
+        renderCalendar();
+        renderAdminBookings();
+        alert("Suljettiin " + toInsert.length + " päivää.");
+      } catch (err) {
+        showError("Sarjasulkujen tallennus epäonnistui.");
+      }
     });
 
     document.getElementById("clearSeriesBtn").addEventListener("click", async function() {
@@ -1531,46 +1612,55 @@
         return;
       }
 
-      if (isSupabaseConfigured()) {
-        let query = "bookings?is_series=eq.true&date=gte." + todayStr;
-        if (filterNote) {
-          query += "&note=eq." + encodeURIComponent(filterNote);
+      try {
+        if (isSupabaseConfigured()) {
+          let query = "bookings?is_series=eq.true&date=gte." + todayStr;
+          if (filterNote) {
+            query += "&note=eq." + encodeURIComponent(filterNote);
+          }
+          await sbFetch(query, { method: "DELETE" });
         }
-        await sbFetch(query, { method: "DELETE" });
-      }
 
-      bookings = bookings.filter(function(b) { return targets.indexOf(b) === -1; });
-      localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
-      renderCalendar();
-      renderAdminBookings();
-      alert("Avattiin " + targets.length + " päivää.");
+        bookings = bookings.filter(function(b) { return targets.indexOf(b) === -1; });
+        localStorage.setItem(LS_BOOKINGS_KEY, JSON.stringify(bookings));
+        renderCalendar();
+        renderAdminBookings();
+        alert("Avattiin " + targets.length + " päivää.");
+      } catch (err) {
+        showError("Sarjasulkujen poistaminen epäonnistui.");
+      }
     });
 
     document.getElementById("adminSettingsForm").addEventListener("submit", async function(e) {
       e.preventDefault();
+      hideMessages();
       settings.key_staircase = document.getElementById("setKeyStaircase").value;
       settings.key_apt = document.getElementById("setKeyApt").value.trim() || "104";
       settings.key_phone = document.getElementById("setKeyPhone").value.trim();
-      settings.monthly_limit = parseInt(document.getElementById("setMonthlyLimit").value, 10) || 2;
+      settings.monthly_limit = parseInt(document.getElementById("setMonthlyLimit").value, 10) || 1;
       settings.admin_pin = document.getElementById("setAdminPin").value.trim() || "1234";
 
       localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(settings));
 
-      if (isSupabaseConfigured()) {
-        await sbFetch("settings?id=eq.1", {
-          method: "PATCH",
-          body: JSON.stringify({
-            key_staircase: settings.key_staircase,
-            key_apt: settings.key_apt,
-            key_phone: settings.key_phone,
-            monthly_limit: settings.monthly_limit,
-            admin_pin: settings.admin_pin
-          })
-        });
-      }
+      try {
+        if (isSupabaseConfigured()) {
+          await sbFetch("settings?id=eq.1", {
+            method: "PATCH",
+            body: JSON.stringify({
+              key_staircase: settings.key_staircase,
+              key_apt: settings.key_apt,
+              key_phone: settings.key_phone,
+              monthly_limit: settings.monthly_limit,
+              admin_pin: settings.admin_pin
+            })
+          });
+        }
 
-      applySettingsToUI();
-      alert("Asetukset tallennettu!");
+        applySettingsToUI();
+        alert("Asetukset tallennettu!");
+      } catch (err) {
+        showError("Asetusten tallennus tietokantaan epäonnistui (tallennettu vain paikallisesti).");
+      }
     });
 
     document.getElementById("printDoorSignBtn").addEventListener("click", function() {
@@ -1652,5 +1742,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
-
