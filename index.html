@@ -614,7 +614,7 @@
 
           <div class="form-group">
             <label for="resApt">Asunnon numero (1–156)</label>
-            <input type="number" id="resApt" min="1" max="156" inputmode="numeric" placeholder="esim. 42" required />
+            <input type="text" id="resApt" inputmode="numeric" placeholder="esim. 42" autocomplete="off" required />
           </div>
         </div>
 
@@ -658,7 +658,7 @@
 
           <div class="form-group">
             <label for="cancelApt">Asunnon numero (1–156)</label>
-            <input type="number" id="cancelApt" min="1" max="156" inputmode="numeric" required />
+            <input type="text" id="cancelApt" inputmode="numeric" placeholder="esim. 42" autocomplete="off" required />
           </div>
         </div>
 
@@ -1131,14 +1131,15 @@
       }
 
       const staircase = document.getElementById("resStaircase").value.trim().toUpperCase();
-      const aptNum = parseInt(document.getElementById("resApt").value, 10);
+      const aptDigits = document.getElementById("resApt").value.replace(/\D/g, "");
+      const aptNum = parseInt(aptDigits, 10);
       const phone = document.getElementById("resPhone").value.trim();
 
       if (!staircase) {
         showError("Valitse rappu (A–V).");
         return;
       }
-      if (isNaN(aptNum) || aptNum < 1 || aptNum > 156) {
+      if (!aptDigits || isNaN(aptNum) || aptNum < 1 || aptNum > 156) {
         showError("Asunnon numeron tulee olla välillä 1–156.");
         return;
       }
@@ -1239,7 +1240,7 @@
 
       const dateVal = document.getElementById("cancelDate").value;
       const staircase = document.getElementById("cancelStaircase").value.trim().toUpperCase();
-      const aptVal = String(document.getElementById("cancelApt").value).trim();
+      const aptVal = document.getElementById("cancelApt").value.replace(/\D/g, "");
       const phoneCanon = canonicalPhone(document.getElementById("cancelPhone").value);
 
       const found = bookings.find(function(b) {
